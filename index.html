@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar sales CRM (demo)</title>
+<meta name="description" content="An interactive demo of a custom sales CRM for a solar installation company, filled with sample data. Drag deals across a pipeline, open a deal to edit its stage and fields, add notes and tasks, and copy WhatsApp or email templates.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Solar sales CRM (interactive demo)">
+<meta property="og:description" content="An interactive demo of a custom sales CRM for a solar installation company, filled with sample data. Drag deals across a pipeline, open a deal to edit its stage and fields, add notes and tasks, and copy WhatsApp or email templates.">
+<meta property="og:url" content="https://moazshorbagy.github.io/crm-demo/">
+<meta property="og:image" content="https://moazshorbagy.github.io/crm-demo/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1311);--ink:light-dark(#111815,#e6eee9);--mute:light-dark(#5a6660,#97a69e);--line:light-dark(#e2e7e4,#25302b);--panel:light-dark(#f3f5f3,#141b18);--card:light-dark(#ffffff,#19221e);--acc:#0f9f6e;--acc2:light-dark(#e2f5ec,#11382a);--accink:light-dark(#0b7a54,#5fd4a6);--side:#0f1714;--red:light-dark(#cc2944,#ff6b81);--amber:light-dark(#b96f05,#f0a73a);--blue:light-dark(#2a66d4,#6aa0ff);--vio:light-dark(#6c45cc,#a88bff);--slate:light-dark(#66756e,#8c9c94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:7.5em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);height:100%}
+.side{background:var(--side);color:#dbe6e0;display:flex;flex-direction:column;padding:18px 12px;gap:4px;overflow:auto}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 10px 20px}
+.brand .logo{width:36px;height:36px;border-radius:10px;background:var(--acc);display:grid;place-items:center;color:#fff;flex:none}
+.brand .logo svg{width:22px;height:22px}
+.brand b{display:block;color:#fff;font-size:15px;line-height:1.2}
+.brand small{color:#8ea298;font-size:13px}
+.nav a{display:flex;align-items:center;gap:12px;padding:0 12px;min-height:44px;border-radius:10px;color:#b4c3bb;text-decoration:none;font-weight:500}
+.nav a:hover{background:#18241f;color:#fff}
+.nav a[aria-current=page]{background:#1d3a2e;color:#fff}
+.nav .n{margin-left:auto;background:#23322b;color:#cde0d6;border-radius:99px;padding:0 8px;font-size:13px;font-weight:600}
+.nav .n.hot{background:#5a1f2b;color:#ffd0d8}
+.side .foot{margin-top:auto;padding:12px 10px 4px;font-size:13px;color:#8ea298}
+.side .foot button{width:100%;min-height:40px;margin-top:10px;border:1px solid #2b3a33;background:none;color:#cfe0d7;border-radius:9px}
+.side .foot button:hover{background:#18241f}
+.me{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid #1f2c26}
+.me b{display:block;color:#fff;font-size:14px;font-weight:600}
+.av{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font-size:13px;font-weight:700;color:#fff;flex:none}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.side{display:none}}
+</style>
+<div class="app">
+<aside class="side" aria-label="Main">
+  <div class="brand"><span class="logo"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></span><span><b>Solvane Solar</b><small>Sales CRM</small></span></div>
+  <nav class="nav">
+    <a href="#pipeline" data-v="pipeline"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="4.5" height="15" rx="1.5"/><rect x="9.75" y="4.5" width="4.5" height="10" rx="1.5"/><rect x="16" y="4.5" width="4.5" height="6.5" rx="1.5"/></svg>Pipeline<span class="n" id="n-pipe"></span></a>
+    <a href="#dashboard" data-v="dashboard"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Dashboard</a>
+    <a href="#contacts" data-v="contacts"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19.5c.8-3.4 3.4-5.2 6.5-5.2s5.7 1.8 6.5 5.2M16 4.6a3.5 3.5 0 0 1 0 6.8M18.4 14.6c1.6.8 2.7 2.4 3.1 4.9"/></svg>Contacts</a>
+    <a href="#tasks" data-v="tasks"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/></svg>Tasks<span class="n hot" id="n-task"></span></a>
+    <a href="#templates" data-v="templates"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5h16v10.5H9.5L4 20z"/><path d="M8 9.5h8M8 12.5h5"/></svg>Templates</a>
+  </nav>
+  <div class="foot">
+    <p>Demo workspace. Your changes stay in this browser.</p>
+    <button type="button" id="reset">Reset demo data</button>
+    <div class="me"><span class="av" style="background:#0f9f6e">MC</span><span><b>Maya Chen</b>Sales manager</span></div>
+  </div>
+</aside>
+
+<style>
+.main{display:flex;flex-direction:column;height:100%;overflow:hidden}
+.top{display:flex;align-items:center;gap:10px 12px;padding:14px clamp(16px,3vw,28px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ttl{margin-right:auto;flex:1 1 0}
+.ttl h1{font-size:24px;font-weight:700;letter-spacing:-.01em}
+.ttl p{font-size:13px;color:var(--mute)}
+.search{position:relative;flex:0 1 300px}
+.search svg{position:absolute;left:12px;top:12px;color:var(--mute)}
+.search input{width:100%;height:44px;border:1px solid var(--line);border-radius:11px;background:var(--panel);padding:0 12px 0 40px;font-size:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:11px;border:1px solid var(--line);background:var(--card);font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--mute)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{background:#0c8a5f}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+.view{flex:1;overflow:auto;padding:clamp(16px,3vw,28px);display:none}
+.view.on{display:block}
+@media(max-width:620px){.search{flex:1 1 100%;order:3}.btn.pri .lbl{display:none}.btn.pri{padding:0 13px}}
+</style>
+<main class="main">
+  <header class="top">
+    <div class="ttl"><h1 id="vt">Pipeline</h1><p>Demo workspace with sample data for a fictional solar installer</p></div>
+    <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="q" type="search" placeholder="Search deals, contacts, tasks" aria-label="Search" autocomplete="off"></label>
+    <button class="btn pri" type="button" id="newdeal"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">New deal</span></button>
+  </header>
+
+<style>
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.chip{min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:500;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip i{width:10px;height:10px;border-radius:50%}
+.bar .sum{margin-left:auto;font-size:14px;color:var(--mute)}
+.bar .sum b{color:var(--ink)}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory;align-items:start}
+.col{background:var(--panel);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;scroll-snap-align:start;min-height:min(560px,62vh)}
+.col.over{box-shadow:inset 0 0 0 2px var(--acc)}
+.col>header{display:flex;align-items:center;gap:8px;padding:4px 6px 2px;font-weight:600;font-size:14px}
+.col>header i{width:9px;height:9px;border-radius:50%;flex:none}
+.col>header span{margin-left:auto;color:var(--mute);font-weight:500}
+.col .tot{padding:0 6px 4px;font-size:13px;color:var(--mute)}
+.deal{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 12px 10px;cursor:grab;display:block;box-shadow:0 1px 2px rgb(0 0 0 / .04)}
+.deal:hover{border-color:color-mix(in srgb,var(--acc) 50%,var(--line))}
+.deal.drag{opacity:.35}
+.deal .hd{display:flex;align-items:flex-start;gap:8px}
+.deal .hd .av{margin-left:auto}
+.deal b{display:block;font-size:14px;font-weight:600;line-height:1.3}
+.deal .sub{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.deal .meta{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.deal .val{font-weight:700;font-size:15px}
+.due{margin-left:auto;padding:1px 8px;border-radius:99px;background:var(--panel);font-size:13px;white-space:nowrap}
+.due.late{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red);font-weight:600}
+.due.today{background:var(--acc2);color:var(--accink);font-weight:600}
+.empty{font-size:13px;color:var(--mute);text-align:center;padding:18px 8px;border:1px dashed var(--line);border-radius:12px}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+@media(max-width:820px){.board{grid-auto-columns:84%}}
+</style>
+  <section class="view" id="v-pipeline" aria-label="Pipeline">
+    <div class="bar" id="owners"></div>
+    <div class="board" id="board"></div>
+    <p class="hint">Drag a deal to another stage, or open it to edit. On a phone, open a deal and pick its stage.</p>
+  </section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:var(--panel);border-radius:14px;padding:16px 18px}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi b{display:block;font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:4px 0 2px}
+.kpi small{font-size:13px;color:var(--mute)}
+.kpi.lead{background:var(--acc);color:#fff}
+.kpi.lead span,.kpi.lead small{color:#d6f5e7}
+.g2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h2{font-size:16px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}
+.card h2 small{font-weight:400;color:var(--mute);font-size:13px}
+#chart{width:100%;height:250px;display:block}
+.rows .r{display:grid;grid-template-columns:118px minmax(0,1fr) 76px;gap:10px;align-items:center;padding:7px 0;font-size:14px}
+.rows .tr{height:10px;border-radius:99px;background:var(--panel);overflow:hidden}
+.rows .f{height:100%;border-radius:99px}
+.rows .r b{text-align:right;font-weight:600}
+.rows .r em{font-style:normal;color:var(--mute)}
+.feed .it{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.feed .it:first-child{border-top:0;padding-top:0}
+.feed .it p span{color:var(--mute);font-size:13px;display:block}
+.feed button{all:unset;cursor:pointer;font-weight:600}
+.feed button:hover{text-decoration:underline}
+.feed button:focus-visible{outline:2px solid var(--acc)}
+.team .r{grid-template-columns:auto minmax(0,1fr) 76px}
+.card h2 a{color:var(--accink);font-weight:600;text-decoration:none}
+.card h2 a:hover{text-decoration:underline}
+#v-dashboard .card h3{font-size:14px;font-weight:600;margin:18px 0 6px}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.kpi b{font-size:24px}}
+</style>
+  <section class="view" id="v-dashboard" aria-label="Dashboard">
+    <div class="kpis" id="kpis"></div>
+    <div class="g2">
+      <div class="card"><h2>Won revenue by month <small>lighter bar is this month so far</small></h2><svg id="chart" role="img" aria-label="Won revenue by month"></svg></div>
+      <div class="card"><h2>Open pipeline by stage <small id="pipe-total"></small></h2><div class="rows" id="stagebars"></div>
+        <h3>Where leads come from</h3><div class="rows" id="sources"></div></div>
+    </div>
+    <div class="g2">
+      <div class="card"><h2>Follow-ups due <small><a href="#tasks">All tasks</a></small></h2><div class="feed" id="duesoon"></div></div>
+      <div class="card"><h2>Team, last 30 days <small>won value</small></h2><div class="rows team" id="team"></div>
+        <h2 style="margin-top:18px">Recent activity</h2><div class="feed" id="feed"></div></div>
+    </div>
+  </section>
+
+<style>
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tbody tr{cursor:pointer}
+.tbl tbody tr:hover td{background:var(--panel)}
+.tbl .who{display:flex;align-items:center;gap:10px}
+.tbl .who b{display:block;font-weight:600}
+.tbl .who span{font-size:13px;color:var(--mute)}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:99px;font-size:13px;background:var(--panel);white-space:nowrap}
+.tag i{width:8px;height:8px;border-radius:50%}
+.ini{width:34px;height:34px;border-radius:50%;background:var(--acc2);color:var(--accink);display:inline-grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+</style>
+  <section class="view" id="v-contacts" aria-label="Contacts">
+    <div class="bar"><span class="sum" id="c-count" style="margin-left:0"></span></div>
+    <div class="scroll"><table class="tbl stack"><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Source</th><th>Stage</th><th>Owner</th><th>Last activity</th></tr></thead><tbody id="ctbody"></tbody></table></div>
+  </section>
+
+<style>
+.seg{display:inline-flex;background:var(--panel);border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{border:0;background:none;min-height:38px;padding:0 14px;border-radius:9px;font-weight:600;font-size:14px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0 / .08)}
+.addt{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+.addt input,.addt select,.inp{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);font-size:16px}
+.addt input{flex:1 1 260px}
+.addt select{flex:0 1 210px}
+.task{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.task input{width:22px;height:22px;accent-color:var(--acc);flex:none;cursor:pointer}
+.task .t{flex:1}
+.task .t b{display:block;font-weight:600;font-size:14px}
+.task .t button{all:unset;cursor:pointer;font-size:13px;color:var(--mute)}
+.task .t button:hover{color:var(--ink);text-decoration:underline}
+.task.done .t b{text-decoration:line-through;color:var(--mute)}
+.task .due{margin-left:0}
+</style>
+  <section class="view" id="v-tasks" aria-label="Tasks">
+    <div class="seg" id="tseg" role="group" aria-label="Show tasks"></div>
+    <form class="addt" id="addtask"><input id="tt" placeholder="New task, for example Call to confirm site visit" aria-label="Task" required maxlength="90"><select id="tdeal" aria-label="Related deal"></select><select id="tdue" aria-label="Due"><option value="0">Today</option><option value="1">Tomorrow</option><option value="3">In 3 days</option><option value="7">Next week</option></select><button class="btn" type="submit">Add task</button></form>
+    <div id="tlist"></div>
+  </section>
+
+<style>
+.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.tpl{display:flex;flex-direction:column;gap:10px}
+.tpl .k{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.tpl h3{font-size:16px;font-weight:600}
+.msg{white-space:pre-wrap;font-size:14px;background:var(--panel);border-radius:10px;padding:12px 14px;flex:1}
+.msg .v{background:var(--acc2);color:var(--accink);border-radius:5px;padding:0 4px;font-weight:600}
+.wa{color:#139b5b}.em{color:var(--blue)}
+</style>
+  <section class="view" id="v-templates" aria-label="Templates">
+    <p class="hint" style="margin:0 0 14px">Words in green fill in from the deal. Open a deal and choose WhatsApp or Email to get a ready-to-send message.</p>
+    <div class="tpls" id="tpls"></div>
+  </section>
+</main>
+
+<style>
+.tabs{display:none}
+@media(max-width:820px){.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--side);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;color:#9db0a7;text-decoration:none;font-size:13px}.tabs a[aria-current=page]{color:#fff}.tabs svg.i{width:21px;height:21px}}
+</style>
+<nav class="tabs" aria-label="Sections">
+  <a href="#pipeline" data-v="pipeline"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="4.5" height="15" rx="1.5"/><rect x="9.75" y="4.5" width="4.5" height="10" rx="1.5"/><rect x="16" y="4.5" width="4.5" height="6.5" rx="1.5"/></svg>Pipeline</a>
+  <a href="#dashboard" data-v="dashboard"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Stats</a>
+  <a href="#contacts" data-v="contacts"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19.5c.8-3.4 3.4-5.2 6.5-5.2s5.7 1.8 6.5 5.2M16 4.6a3.5 3.5 0 0 1 0 6.8M18.4 14.6c1.6.8 2.7 2.4 3.1 4.9"/></svg>Contacts</a>
+  <a href="#tasks" data-v="tasks"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/></svg>Tasks</a>
+  <a href="#templates" data-v="templates"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5h16v10.5H9.5L4 20z"/><path d="M8 9.5h8M8 12.5h5"/></svg>Templates</a>
+</nav>
+</div>
+
+<style>
+.shade{position:fixed;inset:0;background:rgb(8 14 11 / .38);opacity:0;pointer-events:none;transition:opacity .2s;z-index:15}
+.shade.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--bg);border-left:1px solid var(--line);box-shadow:-24px 0 48px rgb(0 0 0 / .14);transform:translateX(105%);transition:transform .25s ease;display:flex;flex-direction:column;z-index:20}
+.drawer.on{transform:none}
+.dh{padding:18px 20px 16px;border-bottom:1px solid var(--line)}
+.dh .row{display:flex;align-items:flex-start;gap:12px}
+.dh h2{font-size:22px;font-weight:700;line-height:1.2}
+.dh .s{font-size:14px;color:var(--mute)}
+.x{margin-left:auto;width:44px;height:44px;border-radius:11px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none}
+.big{display:flex;align-items:baseline;gap:10px;margin-top:12px;flex-wrap:wrap}
+.big b{font-size:30px;font-weight:700;letter-spacing:-.02em}
+.path{display:flex;gap:4px;margin-top:14px}
+.path button{flex:1;min-height:38px;border:0;border-radius:8px;background:var(--panel);font-size:13px;font-weight:600;color:var(--mute);padding:0 4px;line-height:1.15}
+.path button.d{background:var(--acc2);color:var(--accink)}
+.path button.c{background:var(--acc);color:#fff}
+.lost{margin-top:12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red);font-weight:600;font-size:14px;display:flex;align-items:center;gap:10px}
+.db{flex:1;overflow:auto;padding:18px 20px 28px;display:flex;flex-direction:column;gap:22px}
+.db h3{font-size:14px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.fld label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.fld input,.fld select{width:100%;height:42px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--card);font-size:16px}
+.fld.w{grid-column:1/-1}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.ev{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;padding:7px 0}
+.ev .ic{width:32px;height:32px;border-radius:50%;background:var(--panel);display:grid;place-items:center;color:var(--mute)}
+.ev .ic svg{width:16px;height:16px}
+.ev p{font-size:14px}
+.ev span{display:block;font-size:13px;color:var(--mute)}
+.note{display:flex;gap:8px;margin-bottom:6px}
+.note input{flex:1;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);font-size:16px}
+</style>
+<div class="shade" id="shade"></div>
+<aside class="drawer" id="drawer" aria-label="Deal details" aria-hidden="true"></aside>
+
+<style>
+.modal{position:fixed;inset:0;display:none;place-items:center;z-index:30;background:rgb(8 14 11 / .45);padding:16px}
+.modal.on{display:grid}
+.box{background:var(--bg);border-radius:16px;width:min(540px,100%);max-height:calc(100% - 16px);overflow:auto;padding:22px;box-shadow:0 30px 70px rgb(0 0 0 / .3)}
+.box h2{font-size:20px;font-weight:700;margin-bottom:4px}
+.box .s{font-size:14px;color:var(--mute);margin-bottom:16px}
+.box .end{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,24px);opacity:0;pointer-events:none;background:#111815;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:14px;align-items:center;transition:transform .25s ease,opacity .25s;z-index:40;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 12px 30px rgb(0 0 0 / .25)}
+.toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.toast button{background:#23362d;color:#bff0d8;border:0;border-radius:8px;min-height:36px;padding:0 12px;font-weight:600}
+@media(max-width:820px){.toast{bottom:76px}}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="box" id="mbox"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="tmsg"></span><button type="button" id="undo">Undo</button></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'solvane-crm-demo-v1';
+const REPS = {MC:{name:'Maya Chen',color:'#0f9f6e'},DO:{name:'Daniel Ortiz',color:'#2a66d4'},SH:{name:'Sara Haddad',color:'#b96f05'}};
+const STAGES = [{id:'new',name:'New lead',c:'var(--slate)'},{id:'visit',name:'Site visit',c:'var(--blue)'},{id:'proposal',name:'Proposal sent',c:'var(--amber)'},{id:'nego',name:'Negotiation',c:'var(--vio)'},{id:'won',name:'Won',c:'var(--acc)'}];
+const LOST = {id:'lost',name:'Lost',c:'var(--red)'};
+const OPEN = ['new','visit','proposal','nego'];
+const SOURCES = ['Website form','Referral','Social ads','Walk-in','Partner installer'];
+const ROOFS = ['Tile','Metal','Flat','Concrete'];
+const HIST = [38200,46900,41500,57300,52800];
+const ICON = {
+  call:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>',
+  visit:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  note:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/>',
+  email:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  whatsapp:'<path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/>',
+  stage:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  close:'<path d="M6 6l12 12M18 6 6 18"/>'
+};
+const ic = (k, cls='i') => `<svg class="${cls}" viewBox="0 0 24 24">${ICON[k] || ICON.note}</svg>`;
+
+/* ---------- dates (local) ---------- */
+const pad = n => String(n).padStart(2, '0');
+const toStr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+const day = o => { const d = today(); d.setDate(d.getDate() + o); return toStr(d); };
+const diff = s => Math.round((parse(s) - today()) / 864e5);
+const shift = (s, n) => { if (!s) return s; const d = parse(s); d.setDate(d.getDate() + n); return toStr(d); };
+const fmtD = s => parse(s).toLocaleDateString('en-US', {month:'short', day:'numeric'});
+const rel = s => { const n = diff(s); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n === -1 ? 'Yesterday' : n < -1 ? `${-n} days ago` : n < 7 ? parse(s).toLocaleDateString('en-US', {weekday:'short'}) : fmtD(s); };
+const dueChip = s => { const n = diff(s); const cls = n < 0 ? 'late' : n === 0 ? 'today' : ''; const t = n < 0 ? `Overdue ${-n}d` : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : fmtD(s); return `<span class="due ${cls}">${t}</span>`; };
+
+/* ---------- money ---------- */
+const money = n => '$' + Math.round(n).toLocaleString('en-US');
+const short = n => n >= 1000 ? '$' + (n / 1000).toFixed(n >= 100000 ? 0 : 1).replace(/\.0$/, '') + 'k' : '$' + n;
+
+/* ---------- sample data ---------- */
+function seed() {
+  const rows = [
+    ['Hannah Brooks','','Home rooftop',6,9800,'Home','Tile','Website form','MC','new',-2,null,[['note','Asked for a quote on the website form',-2]]],
+    ['Tom Keller','Ridgeway Storage','Warehouse roof',60,68000,'Business','Metal','Partner installer','DO','new',-1,null,[['note','Referred by a partner installer. Large flat-pitch metal roof',-1]]],
+    ['Priya Nair','','Home rooftop + battery',5,14500,'Home','Tile','Social ads','SH','new',-3,null,[['whatsapp','Sent the welcome message',-3]]],
+    ['Lucas Moreau','','Garage roof',4,7200,'Home','Metal','Website form','MC','new',-4,null,[['call','No answer, left a voicemail',-2]]],
+    ['Amira Saleh','Green Valley Clinic','Clinic rooftop',25,31000,'Business','Flat','Referral','SH','visit',-8,null,[['call','Talked through energy bills and roof access',-5],['note','Wants the system running before summer',-5]]],
+    ['Oliver Grant','','Home rooftop',8,12400,'Home','Tile','Referral','DO','visit',-6,null,[['call','Booked the site visit',-3]]],
+    ['Nadia Farouk','Bluewater Café','Café roof',12,16900,'Business','Flat','Walk-in','MC','visit',-7,null,[['visit','Came into the showroom with her electricity bills',-7]]],
+    ['Mark Ellis','Sunrise Academy','School roof',40,49500,'Business','Flat','Website form','DO','proposal',-18,null,[['visit','Site survey done, two roof sections',-10],['email','Sent the proposal with financing options',-4]]],
+    ['Elena Petrova','','Home rooftop + battery',10,21800,'Home','Tile','Social ads','SH','proposal',-15,null,[['visit','Site visit, south-facing roof',-9],['email','Sent the proposal',-5]]],
+    ['Jamal Wright','','Home rooftop',7,10900,'Home','Metal','Referral','MC','proposal',-12,null,[['email','Sent the proposal',-2]]],
+    ['Chris Daly','Harbor Fitness','Gym roof',30,37200,'Business','Flat','Partner installer','SH','nego',-25,null,[['email','Sent a revised proposal',-6],['call','Asked for a 12-month payment plan',-2]]],
+    ['Yusuf Kaya','','Home rooftop + battery',9,19600,'Home','Tile','Website form','DO','nego',-20,null,[['call','Agreed on a smaller battery',-1]]],
+    ['Grace Lee','Maple Street Bakery','Shop roof',15,18400,'Business','Flat','Walk-in','MC','won',-30,-3,[['email','Sent the contract',-5],['note','Contract signed',-3]]],
+    ['Noah Fischer','','Home rooftop',6,9300,'Home','Tile','Website form','SH','won',-21,-6,[['note','Contract signed, deposit paid',-6]]],
+    ['Ben Turner','Atlas Print Co.','Workshop roof',22,26700,'Business','Metal','Referral','DO','won',-40,-9,[['note','Contract signed',-9]]],
+    ['Isabel Cruz','','Home rooftop',5,8100,'Home','Tile','Social ads','MC','lost',-28,-12,[['note','Went with a cheaper quote',-12]]],
+    ['Ian Shaw','Kestrel Motors','Showroom roof',35,41000,'Business','Metal','Website form','SH','lost',-45,-20,[['note','Project moved to next year',-20]]]
+  ];
+  const deals = rows.map((r, i) => {
+    const [contact, company, title, kw, value, type, roof, source, owner, stage, created, closed, acts] = r;
+    const [first, last] = contact.toLowerCase().split(' ');
+    return {id:'d' + (i + 1), contact, company, title, kw, value, type, roof, source, owner, stage,
+      created: day(created), closed: closed == null ? null : day(closed),
+      phone: `(555) ${String(201 + i * 37).slice(-3)}-${String(1000 + i * 731).slice(-4)}`,
+      email: `${first}.${last}@example.com`,
+      acts: acts.map(([t, text, o]) => ({t, text, date: day(o), by: owner})).reverse()};
+  });
+  const T = [['Call to qualify',1,'MC',1],['Intro call',2,'DO',0],['Call back',4,'MC',-1],['Send brochure',3,'SH',2],['Site visit at 10:00',6,'DO',1],['Measure the roof',7,'MC',4],['Confirm the site visit',5,'SH',3],['Follow up on the proposal',8,'DO',2],['Follow up on the proposal',9,'SH',-2],['Proposal review call',10,'MC',5],['Agree the payment plan',11,'SH',1],['Send the final quote',12,'DO',0],['Send the welcome pack',13,'MC',-2,true],['Book the installation crew',15,'DO',-1,true],['Schedule installation',13,'MC',6]];
+  const tasks = T.map(([title, d, by, o, done], i) => ({id:'t' + (i + 1), title, deal:'d' + d, by, due: day(o), done: !!done}));
+  return {deals, tasks, seq: 100};
+}
+
+/* ---------- state ---------- */
+let data, undoStack = [];
+const ui = {view:'pipeline', owner:'all', q:'', tseg:'due', open:null};
+function shifted(saved) {
+  const n = saved.base ? Math.round((today() - parse(saved.base)) / 864e5) : 0;
+  const d = saved.data;
+  if (n) {
+    d.deals.forEach(x => { x.created = shift(x.created, n); x.closed = shift(x.closed, n); x.acts.forEach(a => a.date = shift(a.date, n)); });
+    d.tasks.forEach(t => t.due = shift(t.due, n));
+  }
+  return d;
+}
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.data && s.data.deals ? shifted(s) : null; } catch (e) { return null; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify({base: toStr(today()), data})); } catch (e) {} }
+function change(msg, fn) {
+  undoStack.push(JSON.stringify(data)); if (undoStack.length > 30) undoStack.shift();
+  fn(); save(); render(); if (msg) toast(msg, true);
+}
+function undo() { const s = undoStack.pop(); if (!s) return; data = JSON.parse(s); save(); render(); if (ui.open && !deal(ui.open)) closeDrawer(); toast('Change undone', false); }
+let tt;
+function toast(msg, canUndo) {
+  $('#tmsg').textContent = msg; $('#undo').style.display = canUndo ? '' : 'none';
+  $('#toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(() => $('#toast').classList.remove('on'), 4500);
+}
+
+/* ---------- helpers ---------- */
+const deal = id => data.deals.find(d => d.id === id);
+const nameOf = d => d.company || d.contact;
+const stageOf = id => STAGES.find(s => s.id === id) || LOST;
+const av = (k, size) => `<span class="av" style="background:${REPS[k].color}${size ? `;width:${size}px;height:${size}px` : ''}" title="${REPS[k].name}">${k}</span>`;
+const nextTask = d => data.tasks.filter(t => t.deal === d.id && !t.done).sort((a, b) => a.due < b.due ? -1 : 1)[0];
+const lastAct = d => d.acts.reduce((m, a) => a.date > m ? a.date : m, d.created);
+const match = d => { const q = ui.q.trim().toLowerCase(); if (!q) return true; return [d.contact, d.company, d.title, d.email, d.phone, d.source].join(' ').toLowerCase().includes(q); };
+const within30 = s => s && diff(s) <= 0 && diff(s) >= -30;
+
+/* ---------- pipeline ---------- */
+function renderPipeline() {
+  const open = data.deals.filter(d => OPEN.includes(d.stage));
+  const chips = [['all', 'Everyone']].concat(Object.keys(REPS).map(k => [k, REPS[k].name.split(' ')[0]]));
+  $('#owners').innerHTML = chips.map(([k, n]) => `<button class="chip" type="button" data-owner="${k}" aria-pressed="${ui.owner === k}">${k === 'all' ? '' : `<i style="background:${REPS[k].color}"></i>`}${n}</button>`).join('') +
+    `<span class="sum"><b>${money(open.reduce((s, d) => s + d.value, 0))}</b> in ${open.length} open deals</span>`;
+  const vis = data.deals.filter(d => (ui.owner === 'all' || d.owner === ui.owner) && match(d));
+  $('#board').innerHTML = STAGES.map(s => {
+    let list = vis.filter(d => d.stage === s.id);
+    if (s.id === 'won') list = list.filter(d => within30(d.closed));
+    list.sort((a, b) => { const ta = nextTask(a), tb = nextTask(b); return (ta ? ta.due : '9') < (tb ? tb.due : '9') ? -1 : 1; });
+    const tot = list.reduce((x, d) => x + d.value, 0);
+    return `<section class="col" data-stage="${s.id}" aria-label="${s.name}"><header><i style="background:${s.c}"></i>${s.name}<span>${list.length}</span></header>
+      <div class="tot">${money(tot)}${s.id === 'won' ? ' in the last 30 days' : ''}</div>
+      ${list.map(card).join('') || `<div class="empty">${ui.q ? 'No matches' : 'Drop a deal here'}</div>`}</section>`;
+  }).join('');
+}
+function card(d) {
+  const t = nextTask(d);
+  return `<article class="deal" draggable="true" tabindex="0" role="button" data-id="${d.id}" aria-label="${esc(nameOf(d))}, ${money(d.value)}">
+    <div class="hd"><div><b>${esc(nameOf(d))}</b><span class="sub">${esc(d.title)} · ${esc(d.kw)} kW${d.company ? ' · ' + esc(d.contact) : ''}</span></div>${av(d.owner)}</div>
+    <div class="meta"><span class="val">${money(d.value)}</span>${d.stage === 'won' ? `<span class="due today">Won ${fmtD(d.closed)}</span>` : t ? dueChip(t.due) : '<span class="due">No next step</span>'}</div></article>`;
+}
+
+/* ---------- dashboard ---------- */
+function months() {
+  const out = [], now = today();
+  for (let i = 5; i >= 0; i--) {
+    const m = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const won = data.deals.filter(d => d.stage === 'won' && d.closed && parse(d.closed).getMonth() === m.getMonth() && parse(d.closed).getFullYear() === m.getFullYear()).reduce((s, d) => s + d.value, 0);
+    out.push({label: m.toLocaleDateString('en-US', {month:'short'}), v: (i > 0 ? HIST[5 - i] : 0) + won, cur: i === 0});
+  }
+  return out;
+}
+function drawChart() {
+  const svg = $('#chart'); const w = svg.clientWidth, h = svg.clientHeight;
+  if (!w || ui.view !== 'dashboard') return;
+  const ms = months(), max = Math.max(...ms.map(m => m.v), 1) * 1.18, top = 24, bot = 30, n = ms.length;
+  const bw = Math.min(64, w / n * 0.58);
+  let s = '';
+  for (let i = 0; i <= 3; i++) { const y = top + (h - top - bot) * i / 3; s += `<line x1="0" x2="${w}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/>`; }
+  ms.forEach((m, i) => {
+    const cx = (i + 0.5) * w / n, bh = (h - top - bot) * m.v / max, y = h - bot - bh;
+    s += `<rect x="${cx - bw / 2}" y="${y}" width="${bw}" height="${Math.max(bh, 2)}" rx="7" fill="var(--acc)" opacity="${m.cur ? 0.45 : 1}"/>` +
+      `<text x="${cx}" y="${y - 8}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">${short(m.v)}</text>` +
+      `<text x="${cx}" y="${h - 9}" text-anchor="middle" font-size="13" fill="var(--mute)">${m.label}</text>`;
+  });
+  svg.innerHTML = s;
+}
+function renderDashboard() {
+  const D = data.deals, open = D.filter(d => OPEN.includes(d.stage));
+  const won = D.filter(d => d.stage === 'won'), lost = D.filter(d => d.stage === 'lost');
+  const won30 = won.filter(d => within30(d.closed));
+  const rate = won.length + lost.length ? Math.round(won.length / (won.length + lost.length) * 100) : 0;
+  const avg = won.length ? won.reduce((s, d) => s + d.value, 0) / won.length : 0;
+  const pipe = open.reduce((s, d) => s + d.value, 0);
+  const k = [['Open pipeline', money(pipe), `${open.length} open deals`, 'lead'], ['Won, last 30 days', money(won30.reduce((s, d) => s + d.value, 0)), `${won30.length} deals signed`], ['Win rate', rate + '%', `${won.length} won, ${lost.length} lost`], ['Average deal', money(avg), 'from won deals']];
+  $('#kpis').innerHTML = k.map(([a, b, c, cls]) => `<div class="kpi ${cls || ''}"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('');
+  const per = OPEN.map(id => ({s: stageOf(id), n: open.filter(d => d.stage === id).length, v: open.filter(d => d.stage === id).reduce((x, d) => x + d.value, 0)}));
+  const mx = Math.max(...per.map(p => p.v), 1);
+  $('#pipe-total').textContent = money(pipe);
+  $('#stagebars').innerHTML = per.map(p => `<div class="r"><span>${p.s.name} <em>${p.n}</em></span><div class="tr"><div class="f" style="width:${p.v / mx * 100}%;background:${p.s.c}"></div></div><b>${short(p.v)}</b></div>`).join('');
+  const src = SOURCES.map(s => ({s, n: D.filter(d => d.source === s).length})).sort((a, b) => b.n - a.n);
+  const smax = Math.max(...src.map(x => x.n), 1);
+  $('#sources').innerHTML = src.map(x => `<div class="r"><span>${x.s}</span><div class="tr"><div class="f" style="width:${x.n / smax * 100}%;background:var(--accink)"></div></div><b>${x.n} ${x.n === 1 ? 'lead' : 'leads'}</b></div>`).join('');
+  const due = data.tasks.filter(t => !t.done).sort((a, b) => a.due < b.due ? -1 : 1).slice(0, 6);
+  $('#duesoon').innerHTML = due.map(t => { const d = deal(t.deal); return `<div class="it">${av(t.by)}<p style="flex:1">${esc(t.title)}<span><button type="button" data-open="${d.id}">${esc(nameOf(d))}</button> · ${money(d.value)}</span></p>${dueChip(t.due)}</div>`; }).join('') || '<p class="hint">Nothing due. Nice.</p>';
+  const tm = Object.keys(REPS).map(r => ({r, v: won30.filter(d => d.owner === r).reduce((s, d) => s + d.value, 0), n: open.filter(d => d.owner === r).length}));
+  const tmax = Math.max(...tm.map(x => x.v), 1);
+  $('#team').innerHTML = tm.map(x => `<div class="r">${av(x.r, 26)}<div><div style="font-size:13px;margin-bottom:4px">${REPS[x.r].name} <em>· ${x.n} open</em></div><div class="tr"><div class="f" style="width:${x.v / tmax * 100}%;background:${REPS[x.r].color}"></div></div></div><b>${short(x.v)}</b></div>`).join('');
+  const acts = D.flatMap(d => d.acts.map(a => ({...a, d}))).sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 5);
+  $('#feed').innerHTML = acts.map(a => `<div class="it">${av(a.by, 26)}<p>${esc(a.text)}<span><button type="button" data-open="${a.d.id}">${esc(nameOf(a.d))}</button> · ${rel(a.date)}</span></p></div>`).join('');
+  drawChart();
+}
+
+/* ---------- contacts ---------- */
+function renderContacts() {
+  const list = data.deals.filter(match).sort((a, b) => lastAct(a) < lastAct(b) ? 1 : -1);
+  $('#c-count').textContent = `${list.length} contacts`;
+  $('#ctbody').innerHTML = list.map(d => { const s = stageOf(d.stage); const ini = d.contact.split(' ').map(x => x[0]).join('');
+    return `<tr data-open="${d.id}" tabindex="0"><td><div class="who"><span class="ini">${esc(ini)}</span><div><b>${esc(d.contact)}</b><span>${esc(d.company || 'Homeowner')}</span></div></div></td><td>${esc(d.phone)}</td><td>${esc(d.email)}</td><td>${esc(d.source)}</td><td><span class="tag"><i style="background:${s.c}"></i>${s.name}</span></td><td>${REPS[d.owner].name.split(' ')[0]}</td><td>${rel(lastAct(d))}</td></tr>`; }).join('') ||
+    '<tr><td colspan="7">No contacts match your search.</td></tr>';
+}
+
+/* ---------- tasks ---------- */
+function renderTasks() {
+  const segs = [['due', 'Due and overdue'], ['next', 'Upcoming'], ['done', 'Done']];
+  const q = ui.q.trim().toLowerCase();
+  const all = data.tasks.filter(t => { const d = deal(t.deal); return !q || (t.title + ' ' + nameOf(d)).toLowerCase().includes(q); });
+  const groups = {due: all.filter(t => !t.done && diff(t.due) <= 0), next: all.filter(t => !t.done && diff(t.due) > 0), done: all.filter(t => t.done)};
+  $('#tseg').innerHTML = segs.map(([k, n]) => `<button type="button" data-seg="${k}" aria-pressed="${ui.tseg === k}">${n} · ${groups[k].length}</button>`).join('');
+  const list = groups[ui.tseg].sort((a, b) => a.due < b.due ? -1 : 1);
+  $('#tlist').innerHTML = list.map(t => { const d = deal(t.deal);
+    return `<div class="task ${t.done ? 'done' : ''}"><input type="checkbox" data-task="${t.id}" ${t.done ? 'checked' : ''} aria-label="Mark ${esc(t.title)} done"><div class="t"><b>${esc(t.title)}</b><button type="button" data-open="${d.id}">${esc(nameOf(d))} · ${esc(d.title)}</button></div>${t.done ? `<span class="due">${fmtD(t.due)}</span>` : dueChip(t.due)}${av(t.by)}</div>`; }).join('') ||
+    `<p class="hint">${ui.tseg === 'done' ? 'No finished tasks yet.' : 'Nothing here. Add a task above.'}</p>`;
+  const sel = $('#tdeal'); const keep = sel.value;
+  sel.innerHTML = data.deals.filter(d => d.stage !== 'lost').map(d => `<option value="${d.id}">${esc(nameOf(d))}</option>`).join('');
+  if (keep && deal(keep)) sel.value = keep;
+}
+
+/* ---------- templates ---------- */
+const TPL = [
+  {id:'wa1', kind:'whatsapp', name:'Site visit reminder', text:'Hi {first_name}, this is {rep} from Solvane Solar. Just confirming your free site visit on {next_date}. Our engineer will check your roof and take measurements. It takes about 30 minutes. Reply YES to confirm.'},
+  {id:'wa2', kind:'whatsapp', name:'Proposal follow-up', text:'Hi {first_name}, did you get a chance to look at the proposal for your {kw} kW system ({value})? Happy to walk you through the savings on a quick call this week.'},
+  {id:'em1', kind:'email', name:'Your solar proposal', text:'Subject: Your {kw} kW solar proposal\n\nHi {first_name},\n\nThanks for your time during the site visit. Attached is the proposal for your {project}: {kw} kW for {value}, including installation and a 10-year workmanship warranty.\n\nReply to this email or call me if you have any questions.\n\n{rep}\nSolvane Solar'},
+  {id:'em2', kind:'email', name:'Welcome, next steps', text:'Subject: Welcome to Solvane Solar\n\nHi {first_name},\n\nThank you for choosing us. Here is what happens next:\n1. We confirm your installation date\n2. Our crew installs the system in one to two days\n3. We switch it on and show you the app\n\n{rep}'}
+];
+const fill = (text, d, mark) => text.replace(/\{(\w+)\}/g, (m, k) => {
+  if (!d) return mark ? `<span class="v">${m}</span>` : m;
+  const t = nextTask(d);
+  const v = {first_name: d.contact.split(' ')[0], rep: REPS[d.owner].name.split(' ')[0], kw: d.kw, value: money(d.value), project: d.title.toLowerCase(), next_date: t ? fmtD(t.due) : 'the agreed date'}[k] ?? m;
+  return mark ? `<span class="v">${esc(v)}</span>` : String(v);
+});
+function renderTemplates() {
+  $('#tpls').innerHTML = TPL.map(t => `<div class="card tpl"><div class="k">${t.kind === 'whatsapp' ? `<span class="wa">${ic('whatsapp')}</span>WhatsApp` : `<span class="em">${ic('email')}</span>Email`}</div><h3>${t.name}</h3><div class="msg">${fill(esc(t.text), null, true)}</div><div><button class="btn sm" type="button" data-copy="${t.id}">Copy text</button></div></div>`).join('');
+}
+
+/* ---------- drawer ---------- */
+function openDrawer(id) { ui.open = id; renderDrawer(); $('#drawer').classList.add('on'); $('#drawer').setAttribute('aria-hidden', 'false'); $('#shade').classList.add('on'); setTimeout(() => $('#drawer .x')?.focus(), 50); }
+function closeDrawer() { ui.open = null; $('#drawer').classList.remove('on'); $('#drawer').setAttribute('aria-hidden', 'true'); $('#shade').classList.remove('on'); }
+function opts(list, cur) { return list.map(([v, n]) => `<option value="${esc(v)}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(n)}</option>`).join(''); }
+function renderDrawer() {
+  const d = deal(ui.open); if (!d) return;
+  const idx = STAGES.findIndex(s => s.id === d.stage);
+  const tasks = data.tasks.filter(t => t.deal === d.id).sort((a, b) => (a.done - b.done) || (a.due < b.due ? -1 : 1));
+  $('#drawer').innerHTML = `<div class="dh"><div class="row"><div><h2>${esc(nameOf(d))}</h2><p class="s">${esc(d.title)} · ${esc(d.kw)} kW${d.company ? ' · ' + esc(d.contact) : ''}</p></div><button class="x" type="button" aria-label="Close" data-close>${ic('close')}</button></div>
+    <div class="big"><b>${money(d.value)}</b><span class="s">${av(d.owner, 24)} ${REPS[d.owner].name}</span></div>
+    ${d.stage === 'lost' ? `<div class="lost">Marked lost ${d.closed ? rel(d.closed).toLowerCase() : ''}<button class="btn sm" type="button" data-reopen style="margin-left:auto">Reopen</button></div>` :
+      `<div class="path" role="group" aria-label="Stage">${STAGES.map((s, i) => `<button type="button" data-stage="${s.id}" class="${i < idx ? 'd' : i === idx ? 'c' : ''}" aria-pressed="${i === idx}">${s.name}</button>`).join('')}</div>`}</div>
+  <div class="db">
+    <div class="acts"><button class="btn sm" type="button" data-msg="whatsapp"><span class="wa">${ic('whatsapp')}</span>WhatsApp</button><button class="btn sm" type="button" data-msg="email"><span class="em">${ic('email')}</span>Email</button>${d.stage !== 'lost' && d.stage !== 'won' ? '<button class="btn sm" type="button" data-lost>Mark lost</button>' : ''}</div>
+    <div><h3>Deal details</h3><div class="fields">
+      <div class="fld"><label for="f-value">Value (USD)</label><input id="f-value" type="number" min="0" step="100" value="${d.value}" data-f="value"></div>
+      <div class="fld"><label for="f-kw">System size (kW)</label><input id="f-kw" type="number" min="1" step="1" value="${d.kw}" data-f="kw"></div>
+      <div class="fld"><label for="f-type">Property</label><select id="f-type" data-f="type">${opts([['Home','Home'],['Business','Business']], d.type)}</select></div>
+      <div class="fld"><label for="f-roof">Roof type</label><select id="f-roof" data-f="roof">${opts(ROOFS.map(x => [x, x]), d.roof)}</select></div>
+      <div class="fld"><label for="f-source">Lead source</label><select id="f-source" data-f="source">${opts(SOURCES.map(x => [x, x]), d.source)}</select></div>
+      <div class="fld"><label for="f-owner">Owner</label><select id="f-owner" data-f="owner">${opts(Object.keys(REPS).map(k => [k, REPS[k].name]), d.owner)}</select></div>
+      <div class="fld"><label>Phone</label><input value="${esc(d.phone)}" readonly></div>
+      <div class="fld"><label>Email</label><input value="${esc(d.email)}" readonly></div>
+    </div></div>
+    <div><h3>Tasks <span class="s" style="font-weight:400">${tasks.filter(t => !t.done).length} open</span></h3>
+      ${tasks.map(t => `<div class="task ${t.done ? 'done' : ''}"><input type="checkbox" data-task="${t.id}" ${t.done ? 'checked' : ''} aria-label="Mark ${esc(t.title)} done"><div class="t"><b>${esc(t.title)}</b></div>${t.done ? '' : dueChip(t.due)}${av(t.by)}</div>`).join('') || '<p class="hint">No tasks yet.</p>'}
+      <form class="note" data-addtask style="margin-top:10px"><input placeholder="Add a task for this deal" aria-label="New task" required maxlength="90"><button class="btn sm" type="submit">Add</button></form></div>
+    <div><h3>Activity</h3><form class="note" data-addnote><input placeholder="Log a call or add a note" aria-label="Note" required maxlength="200"><button class="btn sm" type="submit">Save</button></form>
+      ${d.acts.slice().sort((a, b) => a.date < b.date ? 1 : -1).map(a => `<div class="ev"><span class="ic">${ic(a.t)}</span><p>${esc(a.text)}<span>${REPS[a.by] ? REPS[a.by].name.split(' ')[0] : ''} · ${rel(a.date)}</span></p></div>`).join('')}
+      <div class="ev"><span class="ic">${ic('stage')}</span><p>Deal created<span>${rel(d.created)}</span></p></div></div>
+  </div>`;
+}
+function setStage(id, stage) {
+  const d = deal(id); if (!d || d.stage === stage) return;
+  change(`${nameOf(d)} moved to ${stageOf(stage).name}`, () => {
+    d.stage = stage; d.closed = (stage === 'won' || stage === 'lost') ? day(0) : null;
+    d.acts.push({t:'stage', text:`Moved to ${stageOf(stage).name}`, date: day(0), by: d.owner});
+  });
+}
+
+/* ---------- modals ---------- */
+function modal(html) { $('#mbox').innerHTML = html; $('#modal').classList.add('on'); setTimeout(() => $('#mbox input, #mbox button')?.focus(), 30); }
+function closeModal() { $('#modal').classList.remove('on'); }
+function newDeal() {
+  modal(`<h2 id="mt">New deal</h2><p class="s">Adds the deal to your pipeline with a first follow-up task for tomorrow.</p>
+  <form id="ndf"><div class="fields">
+    <div class="fld w"><label for="n-contact">Contact name</label><input id="n-contact" required maxlength="60" placeholder="Jane Cooper"></div>
+    <div class="fld w"><label for="n-company">Company (leave empty for a homeowner)</label><input id="n-company" maxlength="60"></div>
+    <div class="fld"><label for="n-kw">System size (kW)</label><input id="n-kw" type="number" min="1" value="6" required></div>
+    <div class="fld"><label for="n-value">Value (USD)</label><input id="n-value" type="number" min="0" step="100" value="9500" required></div>
+    <div class="fld"><label for="n-source">Lead source</label><select id="n-source">${opts(SOURCES.map(x => [x, x]), 'Website form')}</select></div>
+    <div class="fld"><label for="n-owner">Owner</label><select id="n-owner">${opts(Object.keys(REPS).map(k => [k, REPS[k].name]), 'MC')}</select></div>
+    <div class="fld w"><label for="n-stage">Stage</label><select id="n-stage">${opts(OPEN.map(s => [s, stageOf(s).name]), 'new')}</select></div>
+  </div><div class="end"><button class="btn" type="button" data-cancel>Cancel</button><button class="btn pri" type="submit">Add deal</button></div></form>`);
+}
+function msgModal(kind) {
+  const d = deal(ui.open); const list = TPL.filter(t => t.kind === kind);
+  const draw = id => { const t = list.find(x => x.id === id) || list[0];
+    modal(`<h2 id="mt">${kind === 'whatsapp' ? 'WhatsApp' : 'Email'} to ${esc(d.contact)}</h2><p class="s">${kind === 'whatsapp' ? esc(d.phone) : esc(d.email)} · demo only, nothing is sent from here</p>
+      <div class="seg" role="group" aria-label="Template" style="margin-bottom:12px">${list.map(x => `<button type="button" data-tpl="${x.id}" aria-pressed="${x.id === t.id}">${x.name}</button>`).join('')}</div>
+      <div class="msg" id="mtext">${fill(esc(t.text), d, true)}</div>
+      <div class="end"><button class="btn" type="button" data-cancel>Close</button><button class="btn pri" type="button" data-copyfill="${t.id}">Copy message</button></div>`); };
+  draw(list[0].id);
+  $('#mbox').onclick = e => { const b = e.target.closest('[data-tpl]'); if (b) draw(b.dataset.tpl); };
+}
+async function copy(text, label) {
+  try { await navigator.clipboard.writeText(text); toast(`${label} copied`, false); }
+  catch (e) { toast('Copy is blocked here. Select the text and copy it instead.', false); }
+}
+
+/* ---------- render + routing ---------- */
+const TITLES = {pipeline:'Pipeline', dashboard:'Dashboard', contacts:'Contacts', tasks:'Tasks', templates:'Message templates'};
+function render() {
+  const open = data.deals.filter(d => OPEN.includes(d.stage)).length;
+  const due = data.tasks.filter(t => !t.done && diff(t.due) <= 0).length;
+  $('#n-pipe').textContent = open; $('#n-task').textContent = due || ''; $('#n-task').style.display = due ? '' : 'none';
+  ({pipeline: renderPipeline, dashboard: renderDashboard, contacts: renderContacts, tasks: renderTasks, templates: renderTemplates})[ui.view]();
+  if (ui.open) renderDrawer();
+}
+function route() {
+  const v = location.hash.slice(1); ui.view = TITLES[v] ? v : 'pipeline';
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + ui.view));
+  document.querySelectorAll('[data-v]').forEach(a => { if (a.dataset.v === ui.view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $('#vt').textContent = TITLES[ui.view];
+  render();
+}
+
+/* ---------- events ---------- */
+function bind() {
+  window.addEventListener('hashchange', route);
+  $('#q').addEventListener('input', e => { ui.q = e.target.value; render(); });
+  $('#newdeal').addEventListener('click', newDeal);
+  $('#undo').addEventListener('click', undo);
+  $('#shade').addEventListener('click', closeDrawer);
+  $('#reset').addEventListener('click', () => change('Demo data reset', () => { data = seed(); }));
+  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-cancel]')) closeModal(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { if ($('#modal').classList.contains('on')) closeModal(); else if (ui.open) closeDrawer(); }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.deal, tr[data-open]')) { e.preventDefault(); openDrawer(e.target.dataset.id || e.target.dataset.open); }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.target.matches('input, textarea')) { e.preventDefault(); undo(); }
+  });
+  document.addEventListener('click', e => {
+    const t = e.target;
+    const own = t.closest('[data-owner]'); if (own) { ui.owner = own.dataset.owner; render(); return; }
+    const seg = t.closest('[data-seg]'); if (seg) { ui.tseg = seg.dataset.seg; render(); return; }
+    const dl = t.closest('.deal'); if (dl) { openDrawer(dl.dataset.id); return; }
+    const op = t.closest('[data-open]'); if (op) { openDrawer(op.dataset.open); return; }
+    if (t.closest('[data-close]')) { closeDrawer(); return; }
+    const st = t.closest('.path [data-stage]'); if (st) { setStage(ui.open, st.dataset.stage); return; }
+    if (t.closest('[data-lost]')) { setStage(ui.open, 'lost'); return; }
+    if (t.closest('[data-reopen]')) { setStage(ui.open, 'proposal'); return; }
+    const ms = t.closest('[data-msg]'); if (ms) { msgModal(ms.dataset.msg); return; }
+    const cp = t.closest('[data-copy]'); if (cp) { const tp = TPL.find(x => x.id === cp.dataset.copy); copy(tp.text, 'Template'); return; }
+    const cf = t.closest('[data-copyfill]'); if (cf) { const tp = TPL.find(x => x.id === cf.dataset.copyfill); copy(fill(tp.text, deal(ui.open), false), 'Message'); return; }
+  });
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if (t.matches('[data-task]')) { const k = data.tasks.find(x => x.id === t.dataset.task); change(t.checked ? `Done: ${k.title}` : `Reopened: ${k.title}`, () => { k.done = t.checked; if (t.checked) deal(k.deal).acts.push({t:'note', text:`Completed task: ${k.title}`, date: day(0), by: k.by}); }); return; }
+    if (t.matches('[data-f]')) { const d = deal(ui.open); const f = t.dataset.f; let v = t.value; if (f === 'value' || f === 'kw') { v = Math.max(0, Math.round(Number(v) || 0)); }
+      if (String(d[f]) === String(v)) return; change('Deal updated', () => { d[f] = v; }); }
+  });
+  document.addEventListener('submit', e => {
+    e.preventDefault(); const f = e.target;
+    if (f.id === 'addtask') { const title = $('#tt').value.trim(); if (!title) return; const d = deal($('#tdeal').value);
+      change('Task added', () => { data.tasks.push({id:'t' + (++data.seq), title, deal: d.id, by: d.owner, due: day(Number($('#tdue').value)), done: false}); }); $('#tt').value = ''; ui.tseg = Number($('#tdue').value) > 0 ? 'next' : 'due'; render(); return; }
+    if (f.matches('[data-addtask]')) { const v = f.querySelector('input').value.trim(); if (!v) return; const d = deal(ui.open);
+      change('Task added', () => { data.tasks.push({id:'t' + (++data.seq), title: v, deal: d.id, by: d.owner, due: day(1), done: false}); }); return; }
+    if (f.matches('[data-addnote]')) { const v = f.querySelector('input').value.trim(); if (!v) return; const d = deal(ui.open);
+      change('Note saved', () => { d.acts.push({t:'note', text: v, date: day(0), by: d.owner}); }); return; }
+    if (f.id === 'ndf') { const contact = $('#n-contact').value.trim(); if (!contact) return; const company = $('#n-company').value.trim(); const owner = $('#n-owner').value;
+      const id = 'd' + (++data.seq); const parts = contact.toLowerCase().replace(/[^a-z ]/g, '').split(' ').filter(Boolean);
+      change(`${company || contact} added`, () => {
+        data.deals.push({id, contact, company, title: company ? 'Business roof' : 'Home rooftop', kw: Math.max(1, Number($('#n-kw').value) || 1), value: Math.max(0, Number($('#n-value').value) || 0), type: company ? 'Business' : 'Home', roof: 'Tile', source: $('#n-source').value, owner, stage: $('#n-stage').value, created: day(0), closed: null, phone: '(555) 010-0000', email: (parts.join('.') || 'new.contact') + '@example.com', acts: []});
+        data.tasks.push({id:'t' + (++data.seq), title:'First call', deal: id, by: owner, due: day(1), done: false});
+      }); closeModal(); if (ui.view !== 'pipeline') location.hash = 'pipeline'; return; }
+  });
+  /* drag and drop */
+  let dragId = null;
+  document.addEventListener('dragstart', e => { const c = e.target.closest?.('.deal'); if (!c) return; dragId = c.dataset.id; c.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', dragId); } catch (x) {} });
+  document.addEventListener('dragend', e => { e.target.closest?.('.deal')?.classList.remove('drag'); document.querySelectorAll('.col.over').forEach(c => c.classList.remove('over')); dragId = null; });
+  document.addEventListener('dragover', e => { const col = e.target.closest?.('.col'); if (!col || !dragId) return; e.preventDefault(); document.querySelectorAll('.col.over').forEach(c => c !== col && c.classList.remove('over')); col.classList.add('over'); });
+  document.addEventListener('drop', e => { const col = e.target.closest?.('.col'); if (!col || !dragId) return; e.preventDefault(); col.classList.remove('over'); setStage(dragId, col.dataset.stage); });
+}
+
+function start(h) {
+  data = (h && h.data && h.data.deals) ? shifted(h) : (load() || seed());
+  bind(); route();
+}
+const boot = h => start(h || {});
+boot({});
+const ro = new ResizeObserver(drawChart); ro.observe($('#chart'));
+}
+</script>
+</body>
+</html>
